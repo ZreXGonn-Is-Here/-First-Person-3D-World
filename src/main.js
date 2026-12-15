@@ -36,6 +36,8 @@ scene.add(new THREE.HemisphereLight(0xe9f4ff,0x645344,2.0));
 const sun=new THREE.DirectionalLight(0xffe2c2,2.3);
 sun.position.set(-5,10,7); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024);
 sun.shadow.camera.left=-12; sun.shadow.camera.right=12; sun.shadow.camera.top=12; sun.shadow.camera.bottom=-12;
+sun.shadow.camera.near=0.5; sun.shadow.camera.far=28; sun.shadow.camera.updateProjectionMatrix();
+sun.shadow.bias=-0.00015; sun.shadow.normalBias=0.025;
 scene.add(sun);
 const fill=new THREE.PointLight(0xffd6a1,16,13,2);
 fill.position.set(3.8,3.4,-2.8); scene.add(fill);
@@ -134,6 +136,39 @@ const plant=new THREE.Group(); plant.position.set(-5.4,0,-5.45); room.add(plant)
 cylinder(plant,.42,.32,.72,woodLight,0,.36,0);
 for(let i=0;i<7;i++){const a=i*Math.PI*2/7; const l=sphere(plant,.48,leaf,Math.cos(a)*.32,1.05+(i%3)*.14,Math.sin(a)*.32,.55,.8,.35); l.rotation.z=Math.cos(a)*.45;}
 
+// Detail tambahan agar ruangan terasa dihuni.
+const nightstand=new THREE.Group(); nightstand.position.set(-1.95,0,-2.35); room.add(nightstand);
+box(nightstand,.9,1.05,.82,wood,0,.52,0);
+box(nightstand,.78,.055,.7,woodLight,0,1.08,0);
+box(nightstand,.7,.27,.035,woodLight,0,.78,.43);
+for(const y of [.73,.88]) sphere(nightstand,.035,gold,0,y,.47);
+cylinder(nightstand,.09,.11,.12,gold,0,1.2,-.08);
+const nightLamp=new THREE.Mesh(new THREE.ConeGeometry(.22,.3,12),white);
+nightLamp.position.set(0,1.38,-.08); nightLamp.rotation.x=Math.PI; nightstand.add(nightLamp);
+const nightGlow=new THREE.PointLight(0xffd6a1,4,3); nightGlow.position.set(0,1.35,-.08); nightstand.add(nightGlow);
+
+// Tirai jendela dengan batang dan pengikat.
+cylinder(room,.035,.035,4.55,woodLight,-2.2,4.05,-6.45,10).rotation.z=Math.PI/2;
+for(const x of [-4.35,-.05]){
+ box(room,.42,2.25,.16,fabric,x,2.8,-6.42);
+ box(room,.46,.12,.2,woodLight,x,1.72,-6.4);
+}
+
+// Hiasan dinding sederhana di atas meja.
+box(room,1.85,1.35,.12,woodLight,3.55,3.05,-6.77);
+box(room,1.62,1.12,.045,white,3.55,3.05,-6.68,false);
+box(room,.16,.75,.025,green,3.23,3.02,-6.64,false);
+box(room,.42,.12,.025,gold,3.65,3.32,-6.64,false);
+box(room,.12,.48,.025,fabric,3.88,2.88,-6.64,false);
+
+// Jam meja dan tempat pensil.
+const clockFace=new THREE.Mesh(new THREE.CylinderGeometry(.16,.16,.07,20),white);
+clockFace.rotation.x=Math.PI/2; clockFace.position.set(1.05,1.88,.34); desk.add(clockFace);
+box(desk,.025,.19,.025,dark,1.05,1.98,.29,false);
+box(desk,.13,.025,.025,dark,1.1,1.9,.29,false);
+cylinder(desk,.1,.12,.22,woodLight,1.35,1.82,.38);
+for(let i=0;i<3;i++) cylinder(desk,.012,.012,.22,white,1.29+i*.06,1.98,.38,6);
+
 // Lampu plafon dekoratif.
 cylinder(room,.08,.08,.38,gold,0,4.35,0);
 const ceilingLamp=new THREE.Mesh(new THREE.SphereGeometry(.42,16,12),glowMat);
@@ -145,12 +180,19 @@ const player=new THREE.Group(); scene.add(player);
 const torso=new THREE.Group(); torso.position.y=1.22; player.add(torso);
 const body=new THREE.Mesh(new THREE.CapsuleGeometry(.38,.62,4,8),shirt);
 body.position.y=.15; body.castShadow=true; torso.add(body);
+// Ransel kecil di punggung dan detail pinggang.
+box(torso,.48,.58,.22,dark,0,.12,.34);
+box(torso,.46,.12,.24,woodLight,0,-.22,.35,false);
 const neck=cylinder(torso,.13,.14,.22,skin,0,.62,0,8);
 const head=new THREE.Group(); head.position.set(0,.98,0); torso.add(head);
 sphere(head,.38,skin,0,0,0,1,.98,.92);
 sphere(head,.39,hair,0,.18,.04,1.02,.65,.98);
 box(head,.62,.15,.3,hair,0,.32,-.12);
-for(const x of [-.14,.14]) sphere(head,.035,black,x,.02,-.335,.8,.8,.6);
+for(const x of [-.37,.37]) sphere(head,.12,skin,x,-.03,0,.65,1,.7);
+for(const x of [-.14,.14]) {
+ sphere(head,.035,black,x,.02,-.335,.8,.8,.6);
+ box(head,.105,.025,.035,hair,x,.105,-.34,false);
+}
 box(head,.25,.045,.04,skin,0,-.12,-.35,false);
 const armPivots=[];
 for(const x of [-.48,.48]){
@@ -178,6 +220,7 @@ document.querySelector('#start').addEventListener('click',begin);
 document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE')interact();});
 document.addEventListener('keyup',e=>keys[e.code]=false);
 function interact(){
+ if(!started) return;
  const p=player.position;
  if(Math.hypot(p.x+4.25,p.z+2.5)<2.8) showToast('Kasur empuk. Saatnya istirahat.');
  else if(Math.hypot(p.x-3.9,p.z+4.4)<2.7) showToast('Meja kerja siap digunakan.');
@@ -200,6 +243,42 @@ look.addEventListener('pointerdown',e=>{lookPointer=e.pointerId;lastLookX=e.clie
 look.addEventListener('pointermove',e=>{if(e.pointerId!==lookPointer||!started)return;cameraYaw-=(e.clientX-lastLookX)*.006;cameraPitch=THREE.MathUtils.clamp(cameraPitch+(e.clientY-lastLookY)*.003,-.05,.55);lastLookX=e.clientX;lastLookY=e.clientY;});
 look.addEventListener('pointerup',()=>lookPointer=null);look.addEventListener('pointercancel',()=>lookPointer=null);
 
+// PC: tahan dan geser mouse di area 3D untuk mengorbitkan kamera.
+let mouseDragging=false, mousePointerId=null, mouseX=0, mouseY=0;
+renderer.domElement.addEventListener('pointerdown',e=>{
+ if(!started || matchMedia('(pointer: coarse)').matches) return;
+ mouseDragging=true; mousePointerId=e.pointerId; mouseX=e.clientX; mouseY=e.clientY;
+ renderer.domElement.setPointerCapture(e.pointerId);
+});
+renderer.domElement.addEventListener('pointermove',e=>{
+ if(!mouseDragging || e.pointerId!==mousePointerId || !started) return;
+ const dx=e.clientX-mouseX, dy=e.clientY-mouseY; mouseX=e.clientX; mouseY=e.clientY;
+ cameraYaw-=dx*.006;
+ cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.003,-.05,.55);
+});
+function stopMouseLook(){mouseDragging=false;mousePointerId=null;}
+renderer.domElement.addEventListener('pointerup',stopMouseLook);
+renderer.domElement.addEventListener('pointercancel',stopMouseLook);
+
+// Tabrakan sederhana berbentuk kotak agar karakter tidak menembus furnitur.
+const playerRadius=.39;
+const obstacles=[
+ {minX:-5.95,maxX:-2.55,minZ:-4.85,maxZ:-.15}, // ranjang
+ {minX:2.0,maxX:5.8,minZ:-5.25,maxZ:-3.55},   // meja
+ {minX:3.2,maxX:4.6,minZ:-3.15,maxZ:-1.75},  // kursi
+ {minX:4.55,maxX:6.75,minZ:.65,maxZ:2.15},   // lemari
+ {minX:-6.8,maxX:-5.0,minZ:.7,maxZ:1.75},    // rak
+ {minX:-6.0,maxX:-4.8,minZ:-6.15,maxZ:-4.7},  // tanaman
+ {minX:-2.5,maxX:-1.4,minZ:-2.9,maxZ:-1.8}   // nakas
+];
+function collides(x,z){
+ return obstacles.some(o=>{
+  const nearX=THREE.MathUtils.clamp(x,o.minX,o.maxX);
+  const nearZ=THREE.MathUtils.clamp(z,o.minZ,o.maxZ);
+  return Math.hypot(x-nearX,z-nearZ)<playerRadius;
+ });
+}
+
 const clock=new THREE.Clock(); let walkTime=0;
 function animate(){
  requestAnimationFrame(animate);
@@ -211,8 +290,11 @@ function animate(){
   const speed=(keys.ShiftLeft||keys.ShiftRight?4.8:3.1);
   const dx=(-Math.sin(cameraYaw)*f+Math.cos(cameraYaw)*s)*speed*dt;
   const dz=(-Math.cos(cameraYaw)*f-Math.sin(cameraYaw)*s)*speed*dt;
-  player.position.x=THREE.MathUtils.clamp(player.position.x+dx,-5.75,5.75);
-  player.position.z=THREE.MathUtils.clamp(player.position.z+dz,-5.75,5.75);
+  const nextX=THREE.MathUtils.clamp(player.position.x+dx,-5.75,5.75);
+  const nextZ=THREE.MathUtils.clamp(player.position.z+dz,-5.75,5.75);
+  // Uji sumbu terpisah supaya gerakan tetap bisa meluncur di sepanjang furnitur.
+  if(!collides(nextX,player.position.z)) player.position.x=nextX;
+  if(!collides(player.position.x,nextZ)) player.position.z=nextZ;
   velocityY-=14*dt;player.position.y+=velocityY*dt;
   if(player.position.y<=0){player.position.y=0;velocityY=0;grounded=true;}
   const moving=len>.12;
