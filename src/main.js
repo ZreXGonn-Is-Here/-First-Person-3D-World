@@ -296,15 +296,17 @@ function animate(){
   const speed=(keys.ShiftLeft||keys.ShiftRight?4.8:3.1);
   const dx=(-Math.sin(cameraYaw)*f+Math.cos(cameraYaw)*s)*speed*dt;
   const dz=(-Math.cos(cameraYaw)*f-Math.sin(cameraYaw)*s)*speed*dt;
-  const nextX=THREE.MathUtils.clamp(player.position.x+dx,-5.75,5.75);
-  const nextZ=THREE.MathUtils.clamp(player.position.z+dz,-5.75,5.75);
+  const oldX=player.position.x, oldZ=player.position.z;
+  const nextX=THREE.MathUtils.clamp(oldX+dx,-5.75,5.75);
+  const nextZ=THREE.MathUtils.clamp(oldZ+dz,-5.75,5.75);
   // Uji sumbu terpisah supaya gerakan tetap bisa meluncur di sepanjang furnitur.
   if(!collides(nextX,player.position.z)) player.position.x=nextX;
   if(!collides(player.position.x,nextZ)) player.position.z=nextZ;
   velocityY-=14*dt;player.position.y+=velocityY*dt;
   if(player.position.y<=0){player.position.y=0;velocityY=0;grounded=true;}
-  const moving=len>.12;
-  if(moving){player.rotation.y=Math.atan2(-dx,-dz);walkTime+=dt*(keys.ShiftLeft||keys.ShiftRight?13:9);}
+  const actualX=player.position.x-oldX, actualZ=player.position.z-oldZ;
+  const moving=Math.hypot(actualX,actualZ)>.015;
+  if(moving){player.rotation.y=Math.atan2(-actualX,-actualZ);walkTime+=dt*(keys.ShiftLeft||keys.ShiftRight?13:9);}
   const swing=moving?Math.sin(walkTime)*.62:0;
   legPivots[0].rotation.x=swing;legPivots[1].rotation.x=-swing;
   armPivots[0].rotation.x=-swing*.65;armPivots[1].rotation.x=swing*.65;
