@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#101b20" />
+  <title>First Person 3D World</title>
+</head>
+<body>
+  <div id="hud">
+    <div id="brand">FIRST PERSON WORLD <span>PROTOTYPE</span></div>
+    <div id="hint">WASD untuk bergerak · Mouse untuk melihat · Spasi untuk lompat</div>
+    <div id="crosshair"><i></i><b></b></div>
+    <div id="mobile-controls">
+      <div id="joystick"><div id="stick"></div></div>
+      <div id="look-zone"></div>
+      <button id="jump">LOMPAT</button>
+    </div>
+    <div id="start-screen">
+      <div class="panel">
+        <p class="eyebrow">THREE.JS • 3D EXPLORATION</p>
+        <h1>HUTAN<br><em>PERTAMA</em></h1>
+        <p>Jelajahi pulau kecil dari sudut pandang orang pertama.</p>
+        <button id="start">MULAI JELAJAH</button>
+        <small>Android: joystick kiri untuk bergerak, geser area kanan untuk melihat.</small>
+      </div>
+    </div>
+    <div id="loading">Membangun dunia 3D…</div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
