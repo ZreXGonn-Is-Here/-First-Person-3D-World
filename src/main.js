@@ -7,6 +7,8 @@ scene.background = new THREE.Color(0x9aaeb5);
 scene.fog = new THREE.Fog(0x9aaeb5, 18, 34);
 
 const camera = new THREE.PerspectiveCamera(52, innerWidth / innerHeight, 0.1, 80);
+camera.position.set(0,4.65,10.3);
+camera.lookAt(0,1.25,2.5);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.4));
 renderer.setSize(innerWidth, innerHeight);
@@ -280,6 +282,7 @@ function collides(x,z){
 }
 
 const clock=new THREE.Clock(); let walkTime=0;
+const positionLabel=document.querySelector('#position');
 function clearInputs(){for(const k of Object.keys(keys)) keys[k]=false;resetJoy();lookPointer=null;mouseDragging=false;}
 window.addEventListener('blur',clearInputs);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInputs();});
@@ -306,7 +309,7 @@ function animate(){
   legPivots[0].rotation.x=swing;legPivots[1].rotation.x=-swing;
   armPivots[0].rotation.x=-swing*.65;armPivots[1].rotation.x=swing*.65;
   torso.position.y=1.22+(moving?Math.abs(Math.sin(walkTime*2))*.035:0);
-  document.querySelector('#position').textContent=`X ${player.position.x.toFixed(1)} · Z ${player.position.z.toFixed(1)}`;
+  positionLabel.textContent=`X ${player.position.x.toFixed(1)} · Z ${player.position.z.toFixed(1)}`;
  }
  const target=new THREE.Vector3(player.position.x,1.25+player.position.y,player.position.z);
  const distance=7.8, horizontal=distance*Math.cos(cameraPitch);
