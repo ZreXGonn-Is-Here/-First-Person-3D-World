@@ -233,7 +233,7 @@ let velocityY=0,grounded=true;
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&started&&grounded){velocityY=5.2;grounded=false;}});
 const joy=document.querySelector('#joystick'),stick=document.querySelector('#stick');
 let joyId=null;
-function updateJoy(e){const r=joy.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,len=Math.hypot(dx,dy),k=Math.min(1,42/(len||1)),x=dx*k,y=dy*k;moveX=x/42;moveY=y/42;stick.style.transform=\`translate(\${x}px,\${y}px)\`;}
+function updateJoy(e){const r=joy.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,len=Math.hypot(dx,dy),k=Math.min(1,42/(len||1)),x=dx*k,y=dy*k;moveX=x/42;moveY=y/42;stick.style.transform=`translate(${x}px,${y}px)`;}
 joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);updateJoy(e);});
 joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)updateJoy(e);});
 function resetJoy(){joyId=null;moveX=moveY=0;stick.style.transform='translate(0,0)';}
@@ -303,7 +303,7 @@ function animate(){
   legPivots[0].rotation.x=swing;legPivots[1].rotation.x=-swing;
   armPivots[0].rotation.x=-swing*.65;armPivots[1].rotation.x=swing*.65;
   torso.position.y=1.22+(moving?Math.abs(Math.sin(walkTime*2))*.035:0);
-  document.querySelector('#position').textContent=\`X \${player.position.x.toFixed(1)} · Z \${player.position.z.toFixed(1)}\`;
+  document.querySelector('#position').textContent=`X ${player.position.x.toFixed(1)} · Z ${player.position.z.toFixed(1)}`;
  }
  const target=new THREE.Vector3(player.position.x,1.25+player.position.y,player.position.z);
  const distance=7.8, horizontal=distance*Math.cos(cameraPitch);
