@@ -1,6 +1,6 @@
-# First Person 3D World
+# Kamar 01 — 3D Room
 
-Prototipe eksplorasi 3D sudut pandang orang pertama menggunakan Three.js + Vite.
+Prototipe eksplorasi third-person dalam satu ruangan 3D menggunakan Three.js + Vite. Semua model ruangan dan karakter dibuat secara prosedural dari geometri Three.js, tanpa aset model eksternal.
 
 ## Fitur
 - Dunia pulau 3D: rumput, garis pantai, pepohonan, batu, jalan, dan kabin.
