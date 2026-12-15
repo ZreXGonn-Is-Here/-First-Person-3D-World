@@ -3,29 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#101b20" />
-  <title>First Person 3D World</title>
+  <meta name="theme-color" content="#172927" />
+  <meta name="description" content="Jelajahi kamar 3D bersama karakter kamu." />
+  <title>Kamar 01 — 3D Room</title>
 </head>
 <body>
   <div id="hud">
-    <div id="brand">FIRST PERSON WORLD <span>PROTOTYPE</span></div>
-    <div id="hint">WASD untuk bergerak · Mouse untuk melihat · Spasi untuk lompat</div>
-    <div id="crosshair"><i></i><b></b></div>
+    <div id="topbar">
+      <div class="brand">ROOM STUDY <small>3D CHARACTER EXPERIENCE</small></div>
+      <div class="pill">RUANGAN 01 / 01</div>
+    </div>
+    <div id="mission"><b>JELAJAHI KAMAR</b><span>Berjalan dan periksa benda di sekitarmu.</span></div>
+    <div id="position">X 0.0 · Z 2.5</div>
+    <div id="bottom-hint">WASD / TOMBOL PANAH · E UNTUK INTERAKSI · SHIFT UNTUK LARI</div>
+    <div id="loading">MEMUAT RUANGAN…</div>
+    <div id="toast"></div>
     <div id="mobile-controls">
       <div id="joystick"><div id="stick"></div></div>
       <div id="look-zone"></div>
+      <button id="interact">INTERAKSI</button>
       <button id="jump">LOMPAT</button>
     </div>
     <div id="start-screen">
       <div class="panel">
-        <p class="eyebrow">THREE.JS • 3D EXPLORATION</p>
-        <h1>HUTAN<br><em>PERTAMA</em></h1>
-        <p>Jelajahi pulau kecil dari sudut pandang orang pertama.</p>
-        <button id="start">MULAI JELAJAH</button>
-        <small>Android: joystick kiri untuk bergerak, geser area kanan untuk melihat.</small>
+        <p class="eyebrow">THREE.JS · SINGLE ROOM BUILD</p>
+        <h1>KAMAR<br><em>PERTAMA.</em></h1>
+        <p>Satu ruangan kecil untuk dijelajahi. Kenali sudut kamar, dekati benda, dan lihat karakter bergerak dalam dunia 3D.</p>
+        <div class="features"><span>3D THIRD-PERSON</span><span>1 KARAKTER</span><span>1 RUANGAN</span></div>
+        <button id="start">MASUK KE KAMAR</button>
+        <small>Android: joystick kiri untuk bergerak, geser sisi kanan untuk memutar kamera. Tombol interaksi untuk memeriksa benda.</small>
       </div>
     </div>
-    <div id="loading">Membangun dunia 3D…</div>
   </div>
   <script type="module" src="/src/main.js"></script>
 </body>
