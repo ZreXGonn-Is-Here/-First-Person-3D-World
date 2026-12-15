@@ -204,7 +204,7 @@ for(const x of [-.48,.48]){
 }
 const legPivots=[];
 for(const x of [-.2,.2]){
- const pivot=new THREE.Group(); pivot.position.set(x,.82,0); player.add(pivot); legPivots.push(pivot);
+ const pivot=new THREE.Group(); pivot.position.set(x,.76,0); player.add(pivot); legPivots.push(pivot);
  const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.16,.5,3,7),pants); leg.position.y=-.37; leg.castShadow=true; pivot.add(leg);
  const foot=box(pivot,.32,.16,.48,shoe,0,-.69,-.1);
 }
