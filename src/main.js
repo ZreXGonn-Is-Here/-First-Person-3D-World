@@ -115,7 +115,7 @@ const deskLight=new THREE.PointLight(0xffd49a,8,4); deskLight.position.set(-1.15
 // Kursi kerja.
 const chair=new THREE.Group(); chair.position.set(3.9,0,-2.45); room.add(chair);
 box(chair,.95,.18,.9,dark,0,.75,0);
-box(chair,.95,1.2,.18,fabric,0,1.38,-.37);
+box(chair,.95,1.2,.18,fabric,0,1.38,.37);
 cylinder(chair,.09,.09,.62,dark,0,.38,0);
 for(let i=0;i<5;i++){const a=i*Math.PI*2/5; box(chair,.12,.12,.68,dark,Math.cos(a)*.28,.12,Math.sin(a)*.28);}
 
@@ -230,7 +230,7 @@ function interact(){
 document.querySelector('#interact').addEventListener('pointerdown',e=>{e.preventDefault();interact();});
 document.querySelector('#jump').addEventListener('pointerdown',e=>{e.preventDefault();if(grounded){velocityY=5.2;grounded=false;}});
 let velocityY=0,grounded=true;
-document.addEventListener('keydown',e=>{if(e.code==='Space'&&started&&grounded){velocityY=5.2;grounded=false;}});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat&&started&&grounded){e.preventDefault();velocityY=5.2;grounded=false;}});
 const joy=document.querySelector('#joystick'),stick=document.querySelector('#stick');
 let joyId=null;
 function updateJoy(e){const r=joy.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,len=Math.hypot(dx,dy),k=Math.min(1,42/(len||1)),x=dx*k,y=dy*k;moveX=x/42;moveY=y/42;stick.style.transform=`translate(${x}px,${y}px)`;}
@@ -280,6 +280,9 @@ function collides(x,z){
 }
 
 const clock=new THREE.Clock(); let walkTime=0;
+function clearInputs(){for(const k of Object.keys(keys)) keys[k]=false;resetJoy();lookPointer=null;mouseDragging=false;}
+window.addEventListener('blur',clearInputs);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInputs();});
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.04);
@@ -298,7 +301,7 @@ function animate(){
   velocityY-=14*dt;player.position.y+=velocityY*dt;
   if(player.position.y<=0){player.position.y=0;velocityY=0;grounded=true;}
   const moving=len>.12;
-  if(moving){player.rotation.y=Math.atan2(dx,-dz);walkTime+=dt*(keys.ShiftLeft?13:9);}
+  if(moving){player.rotation.y=Math.atan2(-dx,-dz);walkTime+=dt*(keys.ShiftLeft||keys.ShiftRight?13:9);}
   const swing=moving?Math.sin(walkTime)*.62:0;
   legPivots[0].rotation.x=swing;legPivots[1].rotation.x=-swing;
   armPivots[0].rotation.x=-swing*.65;armPivots[1].rotation.x=swing*.65;
