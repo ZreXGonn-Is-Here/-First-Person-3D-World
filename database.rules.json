@@ -1,0 +1,33 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+        ".write": false
+      }
+    },
+    "users": {
+      "$uid": {
+        ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+        "profile": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)"
+        },
+        "reports": {
+          "$reportId": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".read": "auth != null && (auth.uid === $uid || root.child('admins').child(auth.uid).val() === true)"
+          }
+        }
+      }
+    },
+    "auditLogs": {
+      "$eventId": {
+        ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true"
+      }
+    }
+  }
+}
