@@ -1,226 +1,171 @@
-const STORAGE = {
-  devices: "phonewatch_devices_v1",
-  events: "phonewatch_events_v1",
-};
-const MAX_EVENTS = 25;
+import { runBrowserAudit, validateAndroidReport } from "./src/browser-audit.js";
+
 const $ = (id) => document.getElementById(id);
+let reports = [];
+let activeReport = null;
 
-function readArray(key) {
-  try {
-    const value = JSON.parse(localStorage.getItem(key) || "[]");
-    return Array.isArray(value) ? value : [];
-  } catch {
-    return [];
-  }
+function showNotice(message, isError) {
+  const node = $("notice");
+  node.textContent = message;
+  node.hidden = !message;
+  node.classList.toggle("notice-error", Boolean(isError));
 }
 
-let devices = readArray(STORAGE.devices);
-let events = readArray(STORAGE.events);
-
-// This demo can enroll only the browser that is currently open.
-// Consolidate duplicate rows created by earlier versions.
-if (devices.length > 1) {
-  devices = [devices[0]];
-  events.unshift({
-    s: "Previous demo entries consolidated into one browser",
-    t: new Date().toLocaleString(),
-  });
-}
-events = events.slice(0, MAX_EVENTS);
-
-function showNotice(message) {
-  const notice = $("notice");
-  notice.textContent = message;
-  notice.hidden = !message;
+function safeText(value, fallback) {
+  return typeof value === "string" && value.trim() ? value : (fallback || "—");
 }
 
-function save() {
-  try {
-    localStorage.setItem(STORAGE.devices, JSON.stringify(devices));
-    localStorage.setItem(STORAGE.events, JSON.stringify(events));
-    return true;
-  } catch {
-    showNotice("Browser storage is unavailable or full. Changes may not be saved.");
-    return false;
-  }
-}
-
-function addEvent(message) {
-  events.unshift({ s: message, t: new Date().toLocaleString() });
-  events = events.slice(0, MAX_EVENTS);
-  save();
-  render();
-}
-
-function make(tag, className, text) {
+function element(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
   if (text !== undefined) node.textContent = text;
   return node;
 }
 
-function render() {
-  $("deviceCount").textContent = String(devices.length);
-  $("onlineCount").textContent = String(devices.filter((d) => d.online).length);
-  $("eventCount").textContent = String(events.length);
+function severityClass(value) {
+  const level = String(value || "info").toLowerCase();
+  return ["critical", "high", "medium", "low", "info"].includes(level) ? level : "info";
+}
 
-  const list = $("deviceList");
+function countSeverity(findings, severity) {
+  return findings.filter((item) => severityClass(item.severity) === severity).length;
+}
+
+function render(report) {
+  activeReport = report;
+  const findings = Array.isArray(report.findings) ? report.findings : [];
+  const counts = {
+    critical: countSeverity(findings, "critical"),
+    high: countSeverity(findings, "high"),
+    medium: countSeverity(findings, "medium")
+  };
+
+  $("criticalCount").textContent = String(counts.critical);
+  $("highCount").textContent = String(counts.high);
+  $("mediumCount").textContent = String(counts.medium);
+  $("assessmentCount").textContent = String(reports.length);
+  $("findingTotal").textContent = findings.length + " items";
+  $("lastRun").textContent = report.generatedAt ? new Date(report.generatedAt).toLocaleString() : "Time unavailable";
+  $("exportReport").disabled = false;
+
+  const meta = $("reportMeta");
+  meta.replaceChildren();
+  const device = report.device || {};
+  const metaGrid = element("div", "meta-grid");
+  const values = [
+    ["SOURCE", report.source === "android-agent" ? "Android Agent" : "Browser"],
+    ["DEVICE", safeText(device.model || device.platform, "Unknown device")],
+    ["ANDROID / PLATFORM", safeText(device.androidRelease || device.platform, "Not reported")],
+    ["CHECKS", String((report.checks || []).length)]
+  ];
+  for (const pair of values) {
+    const card = element("div", "meta-item");
+    card.append(element("small", "", pair[0]), element("b", "", pair[1]));
+    metaGrid.append(card);
+  }
+  meta.append(metaGrid);
+
+  const list = $("findingList");
   list.replaceChildren();
-
-  for (const device of devices) {
-    const card = make("article", "device");
-    const name = make("b", "", device.name || "This browser");
-    const status = make(
-      "span",
-      device.online ? "online" : "online offline",
-      device.online ? "● ONLINE" : "● OFFLINE",
-    );
-    const details = make(
-      "small",
-      "",
-      `${device.platform || "Browser"} · Battery ${device.battery || "Unavailable"} · Updated ${device.updated || "—"}`,
-    );
-    const remove = make("button", "quiet", "Remove");
-    remove.type = "button";
-    remove.setAttribute("aria-label", "Remove this browser from the dashboard");
-    remove.addEventListener("click", () => {
-      devices = [];
-      addEvent("This browser was removed");
-      render();
-    });
-
-    card.append(name, status, details, remove);
-    list.append(card);
+  if (findings.length === 0) {
+    list.append(element("div", "empty-inline", "No findings were returned by this assessment."));
+  } else {
+    for (const finding of findings) {
+      const row = element("article", "finding-card");
+      const top = element("div", "finding-top");
+      top.append(element("span", "severity severity-" + severityClass(finding.severity), severityClass(finding.severity).toUpperCase()));
+      top.append(element("span", "finding-category", safeText(finding.category, "General")));
+      row.append(top);
+      row.append(element("h3", "", safeText(finding.title, "Untitled finding")));
+      row.append(element("p", "finding-description", safeText(finding.description, "No description supplied.")));
+      if (finding.evidence) {
+        const evidence = element("div", "evidence");
+        evidence.append(element("small", "", "EVIDENCE"), element("span", "", String(finding.evidence)));
+        row.append(evidence);
+      }
+      if (finding.recommendation) {
+        const fix = element("p", "recommendation", "Recommendation: " + finding.recommendation);
+        row.append(fix);
+      }
+      const foot = element("small", "finding-foot", "Confidence: " + safeText(finding.confidence, "not specified") + " · " + safeText(finding.status, "Observed"));
+      row.append(foot);
+      list.append(row);
+    }
   }
 
-  $("empty").classList.toggle("hidden", devices.length > 0);
-  $("addBtn").disabled = devices.length > 0;
-  $("addBtn").textContent = devices.length > 0 ? "Device registered" : "＋ Add this device";
-
-  const log = $("log");
-  log.replaceChildren();
-  if (events.length === 0) {
-    log.append(make("div", "entry", "No activity recorded."));
+  const coverage = $("coverageList");
+  coverage.replaceChildren();
+  const checks = Array.isArray(report.checks) ? report.checks : [];
+  if (checks.length === 0) {
+    coverage.append(element("div", "empty-inline", "No checks were included in this report."));
   } else {
-    for (const event of events) {
-      const row = make("div", "entry", event.s || "Event");
-      row.append(make("small", "", event.t || ""));
-      log.append(row);
+    for (const check of checks) {
+      const item = element("div", "coverage-item");
+      const status = safeText(check.status, "not-assessed").toLowerCase();
+      item.append(element("span", "coverage-dot coverage-" + status, ""));
+      const copy = element("div", "coverage-copy");
+      copy.append(element("b", "", safeText(check.name, "Unnamed check")));
+      copy.append(element("small", "", safeText(check.details, status)));
+      item.append(copy);
+      coverage.append(item);
     }
   }
 }
 
-function persistDevice(device) {
-  const current = devices.find((item) => item.id === device.id);
-  if (!current) return;
-  current.battery = device.battery;
-  current.updated = new Date().toLocaleString();
-  save();
-  render();
-}
-
-async function refreshBattery(deviceId) {
-  if (typeof navigator.getBattery !== "function") return;
+async function runWebScan() {
+  $("runBrowserAudit").disabled = true;
+  $("runBrowserAudit").textContent = "Assessing…";
+  showNotice("Running browser-side checks. No permissions are requested.");
   try {
-    const battery = await navigator.getBattery();
-    const update = () => {
-      const device = devices.find((item) => item.id === deviceId);
-      if (!device) return;
-      persistDevice({
-        id: deviceId,
-        battery: `${Math.round(battery.level * 100)}%`,
-      });
-    };
-    update();
-    battery.addEventListener("levelchange", update);
-  } catch {
-    // Battery information is optional and is not supported by every browser.
+    const report = await runBrowserAudit();
+    reports.unshift(report);
+    reports = reports.slice(0, 10);
+    render(report);
+    showNotice("Browser assessment completed. Review the evidence and coverage limits below.");
+  } catch (error) {
+    showNotice("Assessment failed: " + (error && error.message ? error.message : "unexpected error"), true);
+  } finally {
+    $("runBrowserAudit").disabled = false;
+    $("runBrowserAudit").textContent = "Run browser assessment →";
   }
 }
 
-function setOnlineStatus(online) {
-  const device = devices[0];
-  if (!device || device.online === online) return;
-  device.online = online;
-  device.updated = new Date().toLocaleString();
-  addEvent(online ? "This browser is online" : "This browser is offline");
-}
-
-function openModal() {
-  if (devices.length > 0) return;
-  $("modal").classList.remove("hidden");
-  $("modal").setAttribute("aria-hidden", "false");
-  $("consent").focus();
-}
-
-function closeModal() {
-  $("modal").classList.add("hidden");
-  $("modal").setAttribute("aria-hidden", "true");
-  $("consent").checked = false;
-  $("confirm").disabled = true;
-  $("addBtn").focus();
-}
-
-$("addBtn").addEventListener("click", openModal);
-$("close").addEventListener("click", closeModal);
-$("consent").addEventListener("change", (event) => {
-  $("confirm").disabled = !event.target.checked;
-});
-
-$("confirm").addEventListener("click", () => {
-  if (!$("consent").checked || devices.length > 0) return;
-
-  const id = globalThis.crypto?.randomUUID?.()
-    || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
-  const device = {
-    id,
-    name: "This browser",
-    platform: navigator.userAgentData?.platform || navigator.platform || "Browser",
-    online: navigator.onLine,
-    battery: "Unavailable",
-    updated: new Date().toLocaleString(),
-  };
-
-  devices = [device];
-  save();
-  addEvent("Consent granted; this browser was registered");
-  closeModal();
-  refreshBattery(id);
-});
-
-$("clearLog").addEventListener("click", () => {
-  events = [];
-  save();
-  render();
-});
-
-$("modal").addEventListener("click", (event) => {
-  if (event.target === $("modal")) closeModal();
-});
-
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !$("modal").classList.contains("hidden")) {
-    closeModal();
+async function importAndroidFile(file) {
+  if (!file) return;
+  if (file.size > 1024 * 1024) {
+    showNotice("The report is larger than 1 MB. Choose a smaller JSON report.", true);
+    return;
   }
-});
-
-window.addEventListener("online", () => setOnlineStatus(true));
-window.addEventListener("offline", () => setOnlineStatus(false));
-
-// Refresh the displayed status when the page is reopened.
-if (devices.length > 0) {
-  devices[0].online = navigator.onLine;
-  devices[0].updated = new Date().toLocaleString();
-  save();
-  refreshBattery(devices[0].id);
+  try {
+    const text = await file.text();
+    const parsed = JSON.parse(text);
+    const report = validateAndroidReport(parsed);
+    reports.unshift(report);
+    reports = reports.slice(0, 10);
+    render(report);
+    showNotice("Android report imported locally. Check its timestamp and evidence before relying on it.");
+  } catch (error) {
+    showNotice("Report rejected: " + (error && error.message ? error.message : "invalid JSON"), true);
+  } finally {
+    $("androidReportFile").value = "";
+  }
 }
 
-if (events.length === 0) {
-  events = [
-    { s: "PhoneWatch demo initialized", t: new Date().toLocaleString() },
-    { s: "Local-only browser storage is active", t: new Date().toLocaleString() },
-  ];
-  save();
+function exportActiveReport() {
+  if (!activeReport) return;
+  const blob = new Blob([JSON.stringify(activeReport, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "phonewatch-report-" + new Date().toISOString().replace(/[:.]/g, "-") + ".json";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
 }
 
-render();
+$("runBrowserAudit").addEventListener("click", runWebScan);
+$("androidReportFile").addEventListener("change", (event) => importAndroidFile(event.target.files && event.target.files[0]));
+$("exportReport").addEventListener("click", exportActiveReport);
+
+showNotice("Ready. Start a browser assessment or import a report from the Android Agent.");

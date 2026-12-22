@@ -1,86 +1,100 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#090d18">
-    <meta name="description" content="A transparent, consent-based local browser status dashboard demo.">
-    <title>PhoneWatch — Device Console</title>
-    <link rel="stylesheet" href="./styles.css">
-    <script src="./app.js" defer></script>
-  </head>
-  <body>
-    <div class="shell">
-      <aside>
-        <div class="brand">
-          <b aria-hidden="true">PW</b>
-          <span>PhoneWatch<small>DEVICE CONSOLE</small></span>
-        </div>
-        <p class="eyebrow">WORKSPACE</p>
-        <a class="active" href="#overview">▦ Overview</a>
-        <a href="#devices">▣ My devices</a>
-        <a href="#activity">◷ Activity log</a>
-        <div class="side-note">● Local demo mode<small>Data stays in this browser.</small></div>
-      </aside>
-
-      <main>
-        <header>
-          <div>
-            <p class="eyebrow">DEVICE MANAGEMENT</p>
-            <h1>Overview</h1>
-          </div>
-          <button id="addBtn" type="button">＋ Add this device</button>
-        </header>
-
-        <section class="hero">
-          <p class="eyebrow">YOUR WORKSPACE</p>
-          <h2>Know your devices.<br><em>Stay in control.</em></h2>
-          <p>View basic status shared by the browser you are using. This demo does not connect to other phones.</p>
-        </section>
-
-        <p class="notice" id="notice" role="status" aria-live="polite" hidden></p>
-
-        <section class="stats" id="overview" aria-label="Dashboard summary">
-          <article><small>REGISTERED BROWSERS</small><strong id="deviceCount">0</strong></article>
-          <article><small>ONLINE NOW</small><strong id="onlineCount">0</strong></article>
-          <article><small>RECENT EVENTS</small><strong id="eventCount">0</strong></article>
-        </section>
-
-        <section id="devices">
-          <div class="section-head">
-            <h2>My devices</h2>
-            <small>CONSENT-BASED</small>
-          </div>
-          <div id="deviceList"></div>
-          <p id="empty">No browser registered. Add this browser to share its basic status.</p>
-        </section>
-
-        <section id="activity">
-          <div class="section-head">
-            <h2>Activity log</h2>
-            <button class="quiet" id="clearLog" type="button">Clear log</button>
-          </div>
-          <div class="log" id="log" aria-live="polite"></div>
-        </section>
-
-        <footer>PhoneWatch · No hidden access · No telemetry is sent to a server</footer>
-      </main>
-    </div>
-
-    <div class="modal hidden" id="modal" aria-hidden="true">
-      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalDescription">
-        <button class="x" id="close" type="button" aria-label="Close dialog">×</button>
-        <p class="eyebrow">BROWSER ENROLLMENT</p>
-        <h2 id="modalTitle">Add this browser</h2>
-        <p id="modalDescription">PhoneWatch reads only basic information exposed by this browser, such as platform and online status. Battery access depends on browser support.</p>
-        <div class="permission">
-          ✓
-          <span><b>Visible, limited status</b><small>No messages, files, camera, microphone, location, or keystrokes.</small></span>
-        </div>
-        <label><input type="checkbox" id="consent"> I own this device or have its owner's permission.</label>
-        <button id="confirm" type="button" disabled>Agree &amp; register browser</button>
-        <small class="fine">Information stays in this browser's local storage.</small>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="PhoneWatch performs transparent, evidence-based browser and Android device security assessments.">
+  <title>PhoneWatch — Security Intelligence</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#top" aria-label="PhoneWatch home">
+        <span class="brand-mark">PW</span>
+        <span><b>PhoneWatch</b><small>SECURITY INTELLIGENCE</small></span>
+      </a>
+      <p class="side-label">WORKSPACE</p>
+      <a class="nav-link active" href="#overview"><span>▦</span> Overview</a>
+      <a class="nav-link" href="#assessment"><span>⌁</span> Assessment</a>
+      <a class="nav-link" href="#findings"><span>◈</span> Findings</a>
+      <a class="nav-link" href="#coverage"><span>◎</span> Coverage</a>
+      <div class="sidebar-bottom">
+        <span class="live-dot"></span> LOCAL-FIRST MODE
+        <small>Reports stay in this browser unless you export them.</small>
       </div>
-    </div>
-  </body>
+    </aside>
+
+    <main id="top">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">DEVICE SECURITY / WORKSPACE</p>
+          <h1>Security overview</h1>
+        </div>
+        <div class="top-actions">
+          <span class="status-chip"><i></i> READY</span>
+          <button class="button button-quiet" id="exportReport" type="button" disabled>Export report</button>
+        </div>
+      </header>
+
+      <section class="hero" id="overview">
+        <div class="hero-copy">
+          <p class="eyebrow">EVIDENCE-BASED DEVICE ASSESSMENT</p>
+          <h2>See what your<br><em>device reveals.</em></h2>
+          <p>Run a browser-side assessment, then import a report from the PhoneWatch Android Agent for deeper system checks.</p>
+          <div class="hero-actions">
+            <button class="button button-primary" id="runBrowserAudit" type="button">Run browser assessment <span>→</span></button>
+            <label class="button button-secondary" for="androidReportFile">Import Android report</label>
+            <input id="androidReportFile" type="file" accept="application/json,.json" hidden>
+          </div>
+          <p class="consent-note"><span>●</span> Scans run only after you start them. No hidden access or automatic upload.</p>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+          <div class="shield"><span>✓</span></div>
+          <div class="visual-tag tag-top">LOCAL SCAN</div>
+          <div class="visual-tag tag-bottom">PROOF · NOT GUESSES</div>
+        </div>
+      </section>
+
+      <section class="metric-grid" aria-label="Latest assessment summary">
+        <article class="metric-card"><span class="metric-label">CRITICAL</span><strong id="criticalCount">—</strong><small>Confirmed findings</small></article>
+        <article class="metric-card"><span class="metric-label">HIGH</span><strong id="highCount">—</strong><small>Confirmed findings</small></article>
+        <article class="metric-card"><span class="metric-label">MEDIUM</span><strong id="mediumCount">—</strong><small>Review recommended</small></article>
+        <article class="metric-card"><span class="metric-label">ASSESSMENTS</span><strong id="assessmentCount">0</strong><small>Reports loaded</small></article>
+      </section>
+
+      <section class="section-block" id="assessment">
+        <div class="section-heading">
+          <div><p class="eyebrow">LATEST RUN</p><h2>Assessment results</h2></div>
+          <span class="muted" id="lastRun">No assessment has been run</span>
+        </div>
+        <div class="report-meta" id="reportMeta">
+          <div class="empty-state"><div class="empty-icon">⌁</div><b>No report loaded</b><span>Run the browser assessment or import an Android Agent JSON report.</span></div>
+        </div>
+      </section>
+
+      <div class="content-grid">
+        <section class="section-block" id="findings">
+          <div class="section-heading"><div><p class="eyebrow">EVIDENCE REGISTER</p><h2>Findings</h2></div><span class="muted" id="findingTotal">0 items</span></div>
+          <div id="findingList" class="finding-list">
+            <div class="empty-inline">Findings will appear here after an assessment.</div>
+          </div>
+        </section>
+        <section class="section-block" id="coverage">
+          <div class="section-heading"><div><p class="eyebrow">SCOPE TRANSPARENCY</p><h2>Coverage</h2></div></div>
+          <div id="coverageList" class="coverage-list">
+            <div class="empty-inline">Coverage details will appear after an assessment.</div>
+          </div>
+          <div class="scope-note"><b>Important limitation</b><p>A browser cannot inspect Android internals. The native agent checks only information exposed by official Android APIs. Installed-app CVEs, bootloader state, and exploitability are not claimed without separate evidence.</p></div>
+        </section>
+      </div>
+
+      <footer><b>PHONEWATCH</b><span>Read-only checks · Explicit consent · Local-first reports</span><a href="https://github.com/ZreXGonn-Is-Here/-First-Person-3D-World" target="_blank" rel="noreferrer">Source repository ↗</a></footer>
+      <p class="notice" id="notice" role="status" aria-live="polite" hidden></p>
+    </main>
+  </div>
+</body>
 </html>
