@@ -92,6 +92,12 @@ class MainActivity : Activity() {
         }
         content.addView(runButton, matchWrap())
 
+        // Keep the action button synchronized with the user's explicit consent.
+        consent.setOnCheckedChangeListener { _, isChecked ->
+            runButton.isEnabled = isChecked
+        }
+        runButton.isEnabled = consent.isChecked
+
         exportButton = Button(this).apply {
             text = "Export JSON report"
             isEnabled = false
