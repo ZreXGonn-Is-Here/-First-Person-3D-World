@@ -1,5 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;600;700;800&display=swap');
-
+/* System fonts keep this demo free of third-party font requests. */
 :root {
   --bg: #090d18;
   --panel: #111b2b;
@@ -11,7 +10,7 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--bg); color: var(--text); font-family: Manrope, system-ui, sans-serif; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
 button, input { font: inherit; }
 button { border: 0; border-radius: 8px; background: var(--cyan); color: #07131b; font-weight: 800; padding: 12px 16px; cursor: pointer; }
 button:disabled { opacity: .45; cursor: not-allowed; }
@@ -20,8 +19,8 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid 
 aside { padding: 28px 18px; background: #0c1220; border-right: 1px solid var(--line); display: flex; flex-direction: column; }
 .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 55px; font-weight: 800; }
 .brand > b { background: linear-gradient(135deg, #68e8de, #4779c9); color: #07111e; padding: 12px; border-radius: 11px; }
-.brand small { display: block; color: var(--muted); font: 10px 'DM Mono', monospace; letter-spacing: 1px; margin-top: 4px; }
-.eyebrow, aside > p, .section-head small { font: 10px 'DM Mono', monospace; letter-spacing: 1.5px; color: var(--muted); }
+.brand small { display: block; color: var(--muted); font: 10px ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: 1px; margin-top: 4px; }
+.eyebrow, aside > p, .section-head small { font: 10px ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: 1.5px; color: var(--muted); }
 aside a { padding: 13px; color: #adbbcf; text-decoration: none; border-radius: 8px; }
 aside a.active { background: #18263a; color: var(--cyan); }
 .side-note { margin-top: auto; padding: 15px; border: 1px solid var(--line); border-radius: 9px; font-size: 12px; color: var(--green); }
@@ -37,22 +36,22 @@ h2 { font-size: 20px; }
 .notice { padding: 12px 15px; margin: 14px 0; border: 1px solid #8b6d37; border-radius: 9px; color: #f5d89b; font-size: 12px; }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 35px; }
 .stats article, .device, .log { background: var(--panel); border: 1px solid var(--line); border-radius: 11px; padding: 18px; }
-.stats small { font: 10px 'DM Mono', monospace; color: var(--muted); letter-spacing: 1px; }
+.stats small { font: 10px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); letter-spacing: 1px; }
 .stats strong { display: block; font-size: 30px; margin-top: 10px; }
 .section-head { margin: 28px 0 13px; }
 .section-head h2 { margin: 0; }
 .device { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
 .device b { flex: 1; }
 .device small { color: var(--muted); line-height: 1.6; }
-.online { color: var(--green); font: 11px 'DM Mono', monospace; white-space: nowrap; }
+.online { color: var(--green); font: 11px ui-monospace, SFMono-Regular, Consolas, monospace; white-space: nowrap; }
 .online.offline { color: #f0b36d; }
 .log { padding: 0; }
 .entry { padding: 14px 16px; border-bottom: 1px solid var(--line); font-size: 12px; overflow-wrap: anywhere; }
 .entry:last-child { border: 0; }
-.entry small { display: block; margin-top: 5px; color: var(--muted); font: 10px 'DM Mono', monospace; }
+.entry small { display: block; margin-top: 5px; color: var(--muted); font: 10px ui-monospace, SFMono-Regular, Consolas, monospace; }
 .quiet { background: none; color: var(--cyan); }
 #empty { padding: 22px; border: 1px dashed var(--line); border-radius: 9px; text-align: center; color: var(--muted); font-size: 12px; }
-footer { margin-top: 35px; padding-top: 17px; border-top: 1px solid var(--line); font: 10px 'DM Mono', monospace; color: var(--muted); }
+footer { margin-top: 35px; padding-top: 17px; border-top: 1px solid var(--line); font: 10px ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); }
 .modal { position: fixed; inset: 0; background: #02050bdc; display: grid; place-items: center; padding: 20px; z-index: 10; }
 .hidden { display: none !important; }
 .dialog { position: relative; width: min(440px, 100%); background: #142033; border: 1px solid #34465f; border-radius: 15px; padding: 28px; }
