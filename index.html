@@ -1,1 +1,86 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090d18"><meta name="description" content="PhoneWatch consent-based device dashboard"><title>PhoneWatch — Device Console</title><link rel="stylesheet" href="./styles.css"></head><body><div class="shell"><aside><div class="brand"><b>PW</b><span>PhoneWatch<small>DEVICE CONSOLE</small></span></div><p class="eyebrow">WORKSPACE</p><a class="active" href="#overview">▦ Overview</a><a href="#devices">▣ My devices</a><a href="#activity">◷ Activity log</a><div class="side-note">● Local demo mode<small>Data stays in this browser.</small></div></aside><main><header><div><p class="eyebrow">DEVICE MANAGEMENT</p><h1>Overview</h1></div><button id="addBtn">＋ Add this device</button></header><section class="hero"><p class="eyebrow">YOUR WORKSPACE</p><h2>Know your devices.<br><em>Stay in control.</em></h2><p>View status shared by devices you own or have permission to monitor.</p></section><section class="stats" id="overview"><article><small>REGISTERED DEVICES</small><strong id="deviceCount">0</strong></article><article><small>ONLINE NOW</small><strong id="onlineCount">0</strong></article><article><small>RECENT EVENTS</small><strong id="eventCount">0</strong></article></section><section id="devices"><div class="section-head"><h2>My devices</h2><small>CONSENT-BASED</small></div><div id="deviceList"></div><p id="empty">No devices registered. Add this browser to share basic status.</p></section><section id="activity"><div class="section-head"><h2>Activity log</h2><button class="quiet" id="clearLog">Clear log</button></div><div class="log" id="log"></div></section><footer>PhoneWatch · No hidden access · No telemetry is sent to a server</footer></main></div><div class="modal hidden" id="modal"><div class="dialog"><button class="x" id="close">×</button><p class="eyebrow">DEVICE ENROLLMENT</p><h2>Add this device</h2><p>PhoneWatch reads only basic information exposed by this browser, such as platform and online status. Battery access depends on browser support.</p><div class="permission">✓ <span><b>Visible, limited status</b><small>No messages, files, camera, microphone, location, or keystrokes.</small></span></div><label><input type="checkbox" id="consent"> I own this device or have its owner's permission.</label><button id="confirm" disabled>Agree & register device</button><small class="fine">Information stays in this browser's local storage.</small></div></div><script src="./app.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#090d18">
+    <meta name="description" content="A transparent, consent-based local browser status dashboard demo.">
+    <title>PhoneWatch — Device Console</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <div class="shell">
+      <aside>
+        <div class="brand">
+          <b aria-hidden="true">PW</b>
+          <span>PhoneWatch<small>DEVICE CONSOLE</small></span>
+        </div>
+        <p class="eyebrow">WORKSPACE</p>
+        <a class="active" href="#overview">▦ Overview</a>
+        <a href="#devices">▣ My devices</a>
+        <a href="#activity">◷ Activity log</a>
+        <div class="side-note">● Local demo mode<small>Data stays in this browser.</small></div>
+      </aside>
+
+      <main>
+        <header>
+          <div>
+            <p class="eyebrow">DEVICE MANAGEMENT</p>
+            <h1>Overview</h1>
+          </div>
+          <button id="addBtn" type="button">＋ Add this device</button>
+        </header>
+
+        <section class="hero">
+          <p class="eyebrow">YOUR WORKSPACE</p>
+          <h2>Know your devices.<br><em>Stay in control.</em></h2>
+          <p>View basic status shared by the browser you are using. This demo does not connect to other phones.</p>
+        </section>
+
+        <p class="notice" id="notice" role="status" aria-live="polite" hidden></p>
+
+        <section class="stats" id="overview" aria-label="Dashboard summary">
+          <article><small>REGISTERED BROWSERS</small><strong id="deviceCount">0</strong></article>
+          <article><small>ONLINE NOW</small><strong id="onlineCount">0</strong></article>
+          <article><small>RECENT EVENTS</small><strong id="eventCount">0</strong></article>
+        </section>
+
+        <section id="devices">
+          <div class="section-head">
+            <h2>My devices</h2>
+            <small>CONSENT-BASED</small>
+          </div>
+          <div id="deviceList"></div>
+          <p id="empty">No browser registered. Add this browser to share its basic status.</p>
+        </section>
+
+        <section id="activity">
+          <div class="section-head">
+            <h2>Activity log</h2>
+            <button class="quiet" id="clearLog" type="button">Clear log</button>
+          </div>
+          <div class="log" id="log" aria-live="polite"></div>
+        </section>
+
+        <footer>PhoneWatch · No hidden access · No telemetry is sent to a server</footer>
+      </main>
+    </div>
+
+    <div class="modal hidden" id="modal" aria-hidden="true">
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalDescription">
+        <button class="x" id="close" type="button" aria-label="Close dialog">×</button>
+        <p class="eyebrow">BROWSER ENROLLMENT</p>
+        <h2 id="modalTitle">Add this browser</h2>
+        <p id="modalDescription">PhoneWatch reads only basic information exposed by this browser, such as platform and online status. Battery access depends on browser support.</p>
+        <div class="permission">
+          ✓
+          <span><b>Visible, limited status</b><small>No messages, files, camera, microphone, location, or keystrokes.</small></span>
+        </div>
+        <label><input type="checkbox" id="consent"> I own this device or have its owner's permission.</label>
+        <button id="confirm" type="button" disabled>Agree &amp; register browser</button>
+        <small class="fine">Information stays in this browser's local storage.</small>
+      </div>
+    </div>
+  </body>
+</html>
